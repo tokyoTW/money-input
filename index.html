@@ -14,12 +14,6 @@
       --primary: #2563eb;
       --primary-dark: #1d4ed8;
       --success: #10b981;
-      --shop-bg: #eff6ff;
-      --shop-border: #bfdbfe;
-      --common-bg: #f0fdf4;
-      --common-border: #bbf7d0;
-      --person-bg: #fef3c7;
-      --person-border: #fde68a;
     }
 
     * {
@@ -40,21 +34,27 @@
       width: 100%;
       max-width: 460px;
       min-height: 100dvh;
-      padding: 8px 10px 16px;
+      padding: 6px 8px 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
-    /* 日付バー */
+    /* ① 日付バー */
+    .date-card {
+      background: var(--card);
+      padding: 6px 8px 5px;
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
     .date-bar {
       display: flex;
       align-items: center;
       gap: 6px;
-      background: var(--card);
-      padding: 6px 8px;
-      border-radius: 10px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
     }
 
     .date-btn {
@@ -62,7 +62,7 @@
       background: #f9fafb;
       color: var(--text);
       border-radius: 7px;
-      padding: 6px 9px;
+      padding: 5px 9px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -79,7 +79,7 @@
       margin-left: auto;
       border: 1px solid var(--border);
       border-radius: 7px;
-      padding: 5px 6px;
+      padding: 4px 6px;
       font-size: 13px;
       font-family: inherit;
       color: var(--text);
@@ -87,10 +87,17 @@
       max-width: 132px;
     }
 
-    /* 種類ボタングリッド */
+    .date-preview {
+      font-size: 11px;
+      color: var(--muted);
+      padding-left: 2px;
+      font-weight: 600;
+    }
+
+    /* ② 種類ボタングリッド */
     .card {
       background: var(--card);
-      padding: 8px;
+      padding: 6px;
       border-radius: 10px;
       box-shadow: 0 1px 2px rgba(0,0,0,0.05);
     }
@@ -98,17 +105,17 @@
     .cat-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
+      gap: 4px;
     }
 
     .cat-btn {
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 2px;
-      font-size: 12px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 7px;
+      padding: 7px 2px;
+      font-size: 11px;
       font-weight: 600;
-      color: var(--text);
-      background: #fff;
+      color: #111827;
+      background: #ffffff;
       cursor: pointer;
       text-align: center;
       line-height: 1.15;
@@ -123,29 +130,25 @@
       transform: scale(0.96);
     }
 
-    .cat-btn.group-shop {
-      background: var(--shop-bg);
-      border-color: var(--shop-border);
-    }
-
-    .cat-btn.group-common {
-      background: var(--common-bg);
-      border-color: var(--common-border);
-    }
-
-    .cat-btn.group-person {
-      background: var(--person-bg);
-      border-color: var(--person-border);
-    }
+    /* スプレッドシート準拠の色分け */
+    .cat-btn.c-sada-conv { background: #b7e1cd; border-color: #8bc9ab; } /* 貞コンビニ朝・夜 */
+    .cat-btn.c-sada-misc { background: #b6d7a8; border-color: #91c07d; } /* 貞夫色々 */
+    .cat-btn.c-tomomi    { background: #fce8e6; border-color: #f3c1bc; } /* 朋美色々・朋美経費 */
+    .cat-btn.c-nichiyo   { background: #cfe2f3; border-color: #9fc5e8; } /* 日用品 */
+    .cat-btn.c-food      { background: #fce5cd; border-color: #f4c79a; } /* 店舗・食費 */
+    .cat-btn.c-eatout    { background: #ead1dc; border-color: #d4a6ba; } /* 外食 */
+    .cat-btn.c-kota      { background: #d0eaf5; border-color: #9fd1e6; } /* 航太・航太SUICA */
+    .cat-btn.c-dai       { background: #c9daf8; border-color: #9bb9f0; } /* 大 */
+    .cat-btn.c-other     { background: #ffffff; border-color: #d1d5db; } /* 娯楽・映画・交際費 */
 
     .cat-btn.selected {
       background: var(--primary) !important;
       border-color: var(--primary-dark) !important;
       color: #fff !important;
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
     }
 
-    /* 内容（メモ）欄 */
+    /* ③ 内容（メモ）欄 */
     .memo-wrap {
       display: flex;
       flex-direction: column;
@@ -162,8 +165,8 @@
       flex: 1;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 15px;
+      padding: 6px 10px;
+      font-size: 14px;
       background: #fff;
       outline: none;
     }
@@ -177,8 +180,8 @@
       background: #e5e7eb;
       color: #4b5563;
       border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 13px;
+      padding: 6px 10px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -187,7 +190,7 @@
       display: flex;
       gap: 5px;
       overflow-x: auto;
-      padding-bottom: 2px;
+      padding-bottom: 1px;
       scrollbar-width: none;
     }
     .chips::-webkit-scrollbar { display: none; }
@@ -200,6 +203,7 @@
       border-radius: 999px;
       padding: 4px 10px;
       font-size: 12px;
+      font-weight: 500;
       cursor: pointer;
       touch-action: manipulation;
     }
@@ -208,15 +212,15 @@
       background: #e5e7eb;
     }
 
-    /* 金額表示＋テンキー */
+    /* ④ 金額表示＋テンキー */
     .amount-box {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      padding: 6px 12px;
+      padding: 5px 12px;
       background: #111827;
       color: #fff;
-      border-radius: 10px;
+      border-radius: 9px;
       margin-bottom: 6px;
     }
 
@@ -226,11 +230,11 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 48%;
+      max-width: 50%;
     }
 
     .amount-val {
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 700;
       letter-spacing: 0.5px;
       font-variant-numeric: tabular-nums;
@@ -239,16 +243,16 @@
     .keypad {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      gap: 5px;
     }
 
     .key {
       border: 1px solid var(--border);
       background: #fff;
       color: var(--text);
-      border-radius: 10px;
-      height: 48px;
-      font-size: 20px;
+      border-radius: 9px;
+      height: 44px;
+      font-size: 19px;
       font-weight: 700;
       cursor: pointer;
       touch-action: manipulation;
@@ -265,7 +269,7 @@
 
     .key-sub {
       background: #f3f4f6;
-      font-size: 16px;
+      font-size: 15px;
       color: #374151;
     }
 
@@ -274,7 +278,7 @@
       background: var(--success);
       border-color: var(--success);
       color: #fff;
-      font-size: 17px;
+      font-size: 16px;
       box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);
     }
 
@@ -313,9 +317,9 @@
 
     /* 送信履歴 */
     .history {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--muted);
-      padding: 4px 6px;
+      padding: 2px 6px;
     }
 
     .history-item {
@@ -331,11 +335,14 @@
 
   <div class="app">
     <!-- ① 日付選択 -->
-    <div class="date-bar">
-      <button type="button" class="date-btn active" data-offset="0">今日</button>
-      <button type="button" class="date-btn" data-offset="-1">昨日</button>
-      <button type="button" class="date-btn" data-offset="-2">一昨日</button>
-      <input type="date" id="dateInput" class="date-input" />
+    <div class="date-card">
+      <div class="date-bar">
+        <button type="button" class="date-btn active" data-offset="0">今日</button>
+        <button type="button" class="date-btn" data-offset="-1">昨日</button>
+        <button type="button" class="date-btn" data-offset="-2">一昨日</button>
+        <input type="date" id="dateInput" class="date-input" />
+      </div>
+      <div id="datePreview" class="date-preview"></div>
     </div>
 
     <!-- ② 種類ボタン -->
@@ -387,7 +394,7 @@
 
   <script>
     // ==========================================
-    // 設定エリア（フォームの選択肢に合わせて編集可能）
+    // 設定エリア
     // ==========================================
     const FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLScKm5MBt-Ewz5uxmPuskk9P6A7fBZ0QB5QTQOYrusU4FhTrQg/formResponse";
     const ENTRY_DATE   = "entry.1766397445";
@@ -395,31 +402,37 @@
     const ENTRY_MEMO   = "entry.650680510";
     const ENTRY_AMOUNT = "entry.1220410983";
 
-    // value: フォームの選択肢と完全一致する文字列 / label: ボタン表示名
+    // フォームの並び順・表記と一致
     const CATEGORIES = [
-      // よく使うお店（青系）
-      { value: "Ｙ'smart", label: "Y'smart", group: "shop" },
-      { value: "sanwa",    label: "sanwa",   group: "shop" },
-      { value: "セブン",   label: "セブン",  group: "shop" },
-      { value: "KALDI",    label: "KALDI",   group: "shop" },
-      // 共通費目（緑系）
-      { value: "食費",       label: "食費",     group: "common" },
-      { value: "外食",       label: "外食",     group: "common" },
-      { value: "日用品",     label: "日用品",   group: "common" },
-      { value: "交際費",     label: "交際費",   group: "common" },
-      { value: "娯楽・映画", label: "娯楽映画", group: "common" },
-      // 個人・家族（黄系）
-      { value: "貞コンビニ朝", label: "貞ｺﾝﾋﾞﾆ朝", group: "person" },
-      { value: "貞コンビニ夜", label: "貞ｺﾝﾋﾞﾆ夜", group: "person" },
-      { value: "貞夫色々",     label: "貞夫色々",  group: "person" },
-      { value: "朋美色々",     label: "朋美色々",  group: "person" },
-      { value: "朋美経費",     label: "朋美経費",  group: "person" },
-      { value: "航太",         label: "航太",      group: "person" },
-      { value: "大",           label: "大",        group: "person" }
+      { value: "貞コンビニ朝", label: "貞コンビニ朝", color: "c-sada-conv" },
+      { value: "貞コンビニ夜", label: "貞コンビニ夜", color: "c-sada-conv" },
+      { value: "貞夫色々",     label: "貞夫色々",     color: "c-sada-misc" },
+      { value: "朋美色々",     label: "朋美色々",     color: "c-tomomi" },
+      { value: "朋美経費",     label: "朋美経費",     color: "c-tomomi" },
+      { value: "日用品",       label: "日用品",       color: "c-nichiyo" },
+      { value: "Ｙ'smart",     label: "Ｙ'smart",     color: "c-food" },
+      { value: "sanwa",        label: "sanwa",        color: "c-food" },
+      { value: "ローソン",     label: "ローソン",     color: "c-food" },
+      { value: "セブン",       label: "セブン",       color: "c-food" },
+      { value: "ファミマ",     label: "ファミマ",     color: "c-food" },
+      { value: "KALDI",        label: "KALDI",        color: "c-food" },
+      { value: "食費",         label: "食費",         color: "c-food" },
+      { value: "外食",         label: "外食",         color: "c-eatout" },
+      { value: "航太",         label: "航太",         color: "c-kota" },
+      { value: "航太SUICA",    label: "航太SUICA",    color: "c-kota" },
+      { value: "大",           label: "大",           color: "c-dai" },
+      { value: "娯楽・映画",   label: "娯楽・映画",   color: "c-other" },
+      { value: "交際費",       label: "交際費",       color: "c-other" }
     ];
 
-    // よく使うメモ（ワンタップ入力）
-    const MEMO_PRESETS = ["ローソン", "セブン", "セブンおにぎり", "ファミマ", "文化堂", "ダイソー", "タムス"];
+    // 種類別のメモ候補
+    const MEMO_PRESETS_BY_TYPE = {
+      "日用品": ["ウェルシア", "ぱぱす", "ヨドカメ", "Amazon"],
+      "貞コンビニ朝": ["セブンおにぎり", "ローソン"]
+    };
+
+    // 上記以外の種類・未選択時のメモ候補
+    const DEFAULT_MEMO_PRESETS = ["ローソン", "セブン", "ファミマ", "文化堂", "ダイソー", "タムス"];
 
     // ==========================================
     // アプリ本体
@@ -430,6 +443,7 @@
     const historyList = [];
 
     const dateInput = document.getElementById("dateInput");
+    const datePreview = document.getElementById("datePreview");
     const dateBtns = document.querySelectorAll(".date-btn");
     const catGrid = document.getElementById("catGrid");
     const memoInput = document.getElementById("memoInput");
@@ -441,7 +455,8 @@
     const toast = document.getElementById("toast");
     const historyBox = document.getElementById("historyBox");
 
-    // 日付フォーマット（ローカル時間）
+    const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+
     function formatDate(offsetDays = 0) {
       const d = new Date();
       d.setDate(d.getDate() + offsetDays);
@@ -451,8 +466,21 @@
       return `${y}-${m}-${day}`;
     }
 
+    function updateDatePreview(dateStr) {
+      if (!dateStr) {
+        datePreview.textContent = "";
+        return;
+      }
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      const w = WEEKDAYS[dt.getDay()];
+      datePreview.textContent = `${y}年${m}月${d}日 (${w})`;
+    }
+
     function setDateByOffset(offset) {
-      dateInput.value = formatDate(offset);
+      const formatted = formatDate(offset);
+      dateInput.value = formatted;
+      updateDatePreview(formatted);
       dateBtns.forEach(btn => {
         btn.classList.toggle("active", Number(btn.dataset.offset) === offset);
       });
@@ -464,34 +492,40 @@
 
     dateInput.addEventListener("change", () => {
       dateBtns.forEach(btn => btn.classList.remove("active"));
+      updateDatePreview(dateInput.value);
     });
+
+    // メモチップ描画（選択された種類に応じて切り替え）
+    function renderMemoChips(type) {
+      const list = MEMO_PRESETS_BY_TYPE[type] || DEFAULT_MEMO_PRESETS;
+      memoChips.innerHTML = "";
+      list.forEach(word => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        chip.textContent = word;
+        chip.addEventListener("click", () => {
+          memoInput.value = memoInput.value ? `${memoInput.value} ${word}` : word;
+        });
+        memoChips.appendChild(chip);
+      });
+    }
 
     // 種類ボタン生成
     CATEGORIES.forEach(cat => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `cat-btn group-${cat.group}`;
+      btn.className = `cat-btn ${cat.color}`;
       btn.textContent = cat.label;
       btn.dataset.value = cat.value;
       btn.addEventListener("click", () => {
         selectedType = cat.value;
         document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("selected"));
         btn.classList.add("selected");
+        renderMemoChips(selectedType);
         updateDisplay();
       });
       catGrid.appendChild(btn);
-    });
-
-    // メモチップ生成
-    MEMO_PRESETS.forEach(word => {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "chip";
-      chip.textContent = word;
-      chip.addEventListener("click", () => {
-        memoInput.value = memoInput.value ? `${memoInput.value} ${word}` : word;
-      });
-      memoChips.appendChild(chip);
     });
 
     memoClear.addEventListener("click", () => {
@@ -578,6 +612,7 @@
         amountStr = "";
         memoInput.value = "";
         document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("selected"));
+        renderMemoChips("");
       } catch (err) {
         showToast("⚠️ 送信に失敗しました");
       } finally {
@@ -589,6 +624,7 @@
 
     // 初期化
     setDateByOffset(0);
+    renderMemoChips("");
     updateDisplay();
   </script>
 </body>
