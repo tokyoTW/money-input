@@ -12,7 +12,6 @@
       --muted: #6b7280;
       --border: #e5e7eb;
       --primary: #2563eb;
-      --primary-dark: #1d4ed8;
       --success: #10b981;
     }
 
@@ -48,7 +47,7 @@
       box-shadow: 0 1px 2px rgba(0,0,0,0.05);
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
 
     .date-bar {
@@ -94,7 +93,7 @@
       font-weight: 600;
     }
 
-    /* ② 種類ボタングリッド */
+    /* ② 種類ボタングリッド（横4列×6行） */
     .card {
       background: var(--card);
       padding: 6px;
@@ -102,20 +101,25 @@
       box-shadow: 0 1px 2px rgba(0,0,0,0.05);
     }
 
-    .cat-grid {
+    .cat-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cat-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 4px;
     }
 
     .cat-btn {
-      border: 1.5px solid #d1d5db;
+      border: none;
       border-radius: 7px;
       padding: 7px 2px;
       font-size: 11px;
       font-weight: 600;
       color: #111827;
-      background: #ffffff;
       cursor: pointer;
       text-align: center;
       line-height: 1.15;
@@ -130,20 +134,16 @@
       transform: scale(0.96);
     }
 
-    /* スプレッドシート準拠の色分け */
-    .cat-btn.c-sada-conv { background: #b7e1cd; border-color: #8bc9ab; } /* 貞コンビニ朝・夜 */
-    .cat-btn.c-sada-misc { background: #b6d7a8; border-color: #91c07d; } /* 貞夫色々 */
-    .cat-btn.c-tomomi    { background: #fce8e6; border-color: #f3c1bc; } /* 朋美色々・朋美経費 */
-    .cat-btn.c-nichiyo   { background: #cfe2f3; border-color: #9fc5e8; } /* 日用品 */
-    .cat-btn.c-food      { background: #fce5cd; border-color: #f4c79a; } /* 店舗・食費 */
-    .cat-btn.c-eatout    { background: #ead1dc; border-color: #d4a6ba; } /* 外食 */
-    .cat-btn.c-kota      { background: #d0eaf5; border-color: #9fd1e6; } /* 航太・航太SUICA */
-    .cat-btn.c-dai       { background: #c9daf8; border-color: #9bb9f0; } /* 大 */
-    .cat-btn.c-other     { background: #ffffff; border-color: #d1d5db; } /* 娯楽・映画・交際費 */
+    /* 行ごとの色分け（枠線なし・塗りのみ） */
+    .row-1 .cat-btn { background: #fce5cd; } /* 1行目：薄オレンジ */
+    .row-2 .cat-btn { background: #f9d8c0; } /* 2行目：やや濃い薄オレンジ */
+    .row-3 .cat-btn { background: #c2e5cc; } /* 3行目：薄グリーン（貞系） */
+    .row-4 .cat-btn { background: #fce4e4; } /* 4行目：薄ピンク（朋美系） */
+    .row-5 .cat-btn { background: #cfe2f3; } /* 5行目：薄水色（日用品・子ども系） */
+    .row-6 .cat-btn { background: #eeeeee; } /* 6行目：うすーいグレー */
 
     .cat-btn.selected {
       background: var(--primary) !important;
-      border-color: var(--primary-dark) !important;
       color: #fff !important;
       box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
     }
@@ -194,6 +194,7 @@
       scrollbar-width: none;
     }
     .chips::-webkit-scrollbar { display: none; }
+    .chips.empty { display: none; }
 
     .chip {
       flex: 0 0 auto;
@@ -221,7 +222,7 @@
       background: #111827;
       color: #fff;
       border-radius: 9px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .amount-summary {
@@ -234,7 +235,7 @@
     }
 
     .amount-val {
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 700;
       letter-spacing: 0.5px;
       font-variant-numeric: tabular-nums;
@@ -251,7 +252,7 @@
       background: #fff;
       color: var(--text);
       border-radius: 9px;
-      height: 44px;
+      height: 42px;
       font-size: 19px;
       font-weight: 700;
       cursor: pointer;
@@ -345,9 +346,9 @@
       <div id="datePreview" class="date-preview"></div>
     </div>
 
-    <!-- ② 種類ボタン -->
+    <!-- ② 種類ボタン（横4列×6行） -->
     <div class="card">
-      <div id="catGrid" class="cat-grid"></div>
+      <div id="catRows" class="cat-rows"></div>
     </div>
 
     <!-- ③ 内容（メモ） -->
@@ -356,7 +357,7 @@
         <input type="text" id="memoInput" class="memo-input" placeholder="内容メモ（空欄OK）" />
         <button type="button" id="memoClear" class="memo-clear">×消</button>
       </div>
-      <div id="memoChips" class="chips"></div>
+      <div id="memoChips" class="chips empty"></div>
     </div>
 
     <!-- ④ 金額表示＆3×3テンキー -->
@@ -402,37 +403,26 @@
     const ENTRY_MEMO   = "entry.650680510";
     const ENTRY_AMOUNT = "entry.1220410983";
 
-    // フォームの並び順・表記と一致
-    const CATEGORIES = [
-      { value: "貞コンビニ朝", label: "貞コンビニ朝", color: "c-sada-conv" },
-      { value: "貞コンビニ夜", label: "貞コンビニ夜", color: "c-sada-conv" },
-      { value: "貞夫色々",     label: "貞夫色々",     color: "c-sada-misc" },
-      { value: "朋美色々",     label: "朋美色々",     color: "c-tomomi" },
-      { value: "朋美経費",     label: "朋美経費",     color: "c-tomomi" },
-      { value: "日用品",       label: "日用品",       color: "c-nichiyo" },
-      { value: "Ｙ'smart",     label: "Ｙ'smart",     color: "c-food" },
-      { value: "sanwa",        label: "sanwa",        color: "c-food" },
-      { value: "ローソン",     label: "ローソン",     color: "c-food" },
-      { value: "セブン",       label: "セブン",       color: "c-food" },
-      { value: "ファミマ",     label: "ファミマ",     color: "c-food" },
-      { value: "KALDI",        label: "KALDI",        color: "c-food" },
-      { value: "食費",         label: "食費",         color: "c-food" },
-      { value: "外食",         label: "外食",         color: "c-eatout" },
-      { value: "航太",         label: "航太",         color: "c-kota" },
-      { value: "航太SUICA",    label: "航太SUICA",    color: "c-kota" },
-      { value: "大",           label: "大",           color: "c-dai" },
-      { value: "娯楽・映画",   label: "娯楽・映画",   color: "c-other" },
-      { value: "交際費",       label: "交際費",       color: "c-other" }
+    // 行ごとのボタン定義（横4列固定）
+    const CATEGORY_ROWS = [
+      ["Ｙ'smart", "sanwa", "ローソン", "セブン"],
+      ["ファミマ", "KALDI", "食費", "外食"],
+      ["貞コンビニ朝", "貞コンビニ夜", "貞夫色々"],
+      ["朋美色々", "朋美経費"],
+      ["日用品", "航太", "航太SUICA", "大"],
+      ["娯楽・映画", "交際費"]
     ];
 
-    // 種類別のメモ候補
+    // 種類別のメモ候補（ここにある種類だけ表示）
     const MEMO_PRESETS_BY_TYPE = {
-      "日用品": ["ウェルシア", "ぱぱす", "ヨドカメ", "Amazon"],
-      "貞コンビニ朝": ["セブンおにぎり", "ローソン"]
+      "貞コンビニ朝": ["セブンおにぎり", "ローソン"],
+      "貞コンビニ夜": ["ローソン", "セブン", "ファミマ", "sanwaビール"],
+      "貞夫色々":     ["タムス", "病院", "薬"],
+      "朋美色々":     ["fufu", "歯医者"],
+      "朋美経費":     ["会議費cafe", "instabase"],
+      "日用品":       ["ウェルシア", "ぱぱす", "ヨドカメ", "Amazon"],
+      "娯楽・映画":   ["映画"]
     };
-
-    // 上記以外の種類・未選択時のメモ候補
-    const DEFAULT_MEMO_PRESETS = ["ローソン", "セブン", "ファミマ", "文化堂", "ダイソー", "タムス"];
 
     // ==========================================
     // アプリ本体
@@ -445,7 +435,7 @@
     const dateInput = document.getElementById("dateInput");
     const datePreview = document.getElementById("datePreview");
     const dateBtns = document.querySelectorAll(".date-btn");
-    const catGrid = document.getElementById("catGrid");
+    const catRows = document.getElementById("catRows");
     const memoInput = document.getElementById("memoInput");
     const memoClear = document.getElementById("memoClear");
     const memoChips = document.getElementById("memoChips");
@@ -495,10 +485,15 @@
       updateDatePreview(dateInput.value);
     });
 
-    // メモチップ描画（選択された種類に応じて切り替え）
+    // メモ候補描画（指定のある種類のみ表示）
     function renderMemoChips(type) {
-      const list = MEMO_PRESETS_BY_TYPE[type] || DEFAULT_MEMO_PRESETS;
+      const list = MEMO_PRESETS_BY_TYPE[type] || [];
       memoChips.innerHTML = "";
+      if (list.length === 0) {
+        memoChips.classList.add("empty");
+        return;
+      }
+      memoChips.classList.remove("empty");
       list.forEach(word => {
         const chip = document.createElement("button");
         chip.type = "button";
@@ -511,21 +506,26 @@
       });
     }
 
-    // 種類ボタン生成
-    CATEGORIES.forEach(cat => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `cat-btn ${cat.color}`;
-      btn.textContent = cat.label;
-      btn.dataset.value = cat.value;
-      btn.addEventListener("click", () => {
-        selectedType = cat.value;
-        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("selected"));
-        btn.classList.add("selected");
-        renderMemoChips(selectedType);
-        updateDisplay();
+    // 種類ボタン生成（行ごと）
+    CATEGORY_ROWS.forEach((items, idx) => {
+      const rowEl = document.createElement("div");
+      rowEl.className = `cat-row row-${idx + 1}`;
+      items.forEach(name => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cat-btn";
+        btn.textContent = name;
+        btn.dataset.value = name;
+        btn.addEventListener("click", () => {
+          selectedType = name;
+          document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          renderMemoChips(selectedType);
+          updateDisplay();
+        });
+        rowEl.appendChild(btn);
       });
-      catGrid.appendChild(btn);
+      catRows.appendChild(rowEl);
     });
 
     memoClear.addEventListener("click", () => {
