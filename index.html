@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>moneyW クイック入力</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #10b981;
+      --shop-bg: #eff6ff;
+      --shop-border: #bfdbfe;
+      --common-bg: #f0fdf4;
+      --common-border: #bbf7d0;
+      --person-bg: #fef3c7;
+      --person-border: #fde68a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      padding: 8px 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* 日付バー */
+    .date-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      padding: 6px 8px;
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    .date-btn {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--text);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .date-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .date-input {
+      margin-left: auto;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 6px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      max-width: 132px;
+    }
+
+    /* 種類ボタングリッド */
+    .card {
+      background: var(--card);
+      padding: 8px;
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .cat-btn {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 2px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      background: #fff;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      touch-action: manipulation;
+      transition: transform 0.05s, background 0.1s;
+    }
+
+    .cat-btn:active {
+      transform: scale(0.96);
+    }
+
+    .cat-btn.group-shop {
+      background: var(--shop-bg);
+      border-color: var(--shop-border);
+    }
+
+    .cat-btn.group-common {
+      background: var(--common-bg);
+      border-color: var(--common-border);
+    }
+
+    .cat-btn.group-person {
+      background: var(--person-bg);
+      border-color: var(--person-border);
+    }
+
+    .cat-btn.selected {
+      background: var(--primary) !important;
+      border-color: var(--primary-dark) !important;
+      color: #fff !important;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+    }
+
+    /* 内容（メモ）欄 */
+    .memo-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .memo-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .memo-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 15px;
+      background: #fff;
+      outline: none;
+    }
+
+    .memo-input:focus {
+      border-color: var(--primary);
+    }
+
+    .memo-clear {
+      border: none;
+      background: #e5e7eb;
+      color: #4b5563;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chips {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: #374151;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .chip:active {
+      background: #e5e7eb;
+    }
+
+    /* 金額表示＋テンキー */
+    .amount-box {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: #111827;
+      color: #fff;
+      border-radius: 10px;
+      margin-bottom: 6px;
+    }
+
+    .amount-summary {
+      font-size: 12px;
+      color: #9ca3af;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 48%;
+    }
+
+    .amount-val {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .key {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      height: 48px;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.04);
+    }
+
+    .key:active {
+      background: #e5e7eb;
+      transform: scale(0.97);
+    }
+
+    .key-sub {
+      background: #f3f4f6;
+      font-size: 16px;
+      color: #374151;
+    }
+
+    .key-send {
+      grid-column: span 2;
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+      font-size: 17px;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);
+    }
+
+    .key-send:disabled {
+      background: #9ca3af;
+      border-color: #9ca3af;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .key-send:not(:disabled):active {
+      background: #059669;
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #111827;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+      transition: transform 0.25s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 送信履歴 */
+    .history {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 4px 6px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+      border-bottom: 1px dashed #e5e7eb;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">送信しました</div>
+
+  <div class="app">
+    <!-- ① 日付選択 -->
+    <div class="date-bar">
+      <button type="button" class="date-btn active" data-offset="0">今日</button>
+      <button type="button" class="date-btn" data-offset="-1">昨日</button>
+      <button type="button" class="date-btn" data-offset="-2">一昨日</button>
+      <input type="date" id="dateInput" class="date-input" />
+    </div>
+
+    <!-- ② 種類ボタン -->
+    <div class="card">
+      <div id="catGrid" class="cat-grid"></div>
+    </div>
+
+    <!-- ③ 内容（メモ） -->
+    <div class="card memo-wrap">
+      <div class="memo-row">
+        <input type="text" id="memoInput" class="memo-input" placeholder="内容メモ（空欄OK）" />
+        <button type="button" id="memoClear" class="memo-clear">×消</button>
+      </div>
+      <div id="memoChips" class="chips"></div>
+    </div>
+
+    <!-- ④ 金額表示＆3×3テンキー -->
+    <div class="card">
+      <div class="amount-box">
+        <div id="summaryText" class="amount-summary">種類を選択</div>
+        <div id="amountDisplay" class="amount-val">¥0</div>
+      </div>
+
+      <div class="keypad">
+        <button type="button" class="key" data-val="7">7</button>
+        <button type="button" class="key" data-val="8">8</button>
+        <button type="button" class="key" data-val="9">9</button>
+        <button type="button" class="key key-sub" data-action="back">⌫</button>
+
+        <button type="button" class="key" data-val="4">4</button>
+        <button type="button" class="key" data-val="5">5</button>
+        <button type="button" class="key" data-val="6">6</button>
+        <button type="button" class="key key-sub" data-action="clear">C</button>
+
+        <button type="button" class="key" data-val="1">1</button>
+        <button type="button" class="key" data-val="2">2</button>
+        <button type="button" class="key" data-val="3">3</button>
+        <button type="button" class="key key-sub" data-val="00">00</button>
+
+        <button type="button" class="key" data-val="0">0</button>
+        <button type="button" class="key key-sub" data-val="000">000</button>
+        <button type="button" id="sendBtn" class="key key-send" disabled>送信</button>
+      </div>
+    </div>
+
+    <!-- ⑤ 直近の送信履歴 -->
+    <div id="historyBox" class="history"></div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 設定エリア（フォームの選択肢に合わせて編集可能）
+    // ==========================================
+    const FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLScKm5MBt-Ewz5uxmPuskk9P6A7fBZ0QB5QTQOYrusU4FhTrQg/formResponse";
+    const ENTRY_DATE   = "entry.1766397445";
+    const ENTRY_TYPE   = "entry.1112265965";
+    const ENTRY_MEMO   = "entry.650680510";
+    const ENTRY_AMOUNT = "entry.1220410983";
+
+    // value: フォームの選択肢と完全一致する文字列 / label: ボタン表示名
+    const CATEGORIES = [
+      // よく使うお店（青系）
+      { value: "Ｙ'smart", label: "Y'smart", group: "shop" },
+      { value: "sanwa",    label: "sanwa",   group: "shop" },
+      { value: "セブン",   label: "セブン",  group: "shop" },
+      { value: "KALDI",    label: "KALDI",   group: "shop" },
+      // 共通費目（緑系）
+      { value: "食費",       label: "食費",     group: "common" },
+      { value: "外食",       label: "外食",     group: "common" },
+      { value: "日用品",     label: "日用品",   group: "common" },
+      { value: "交際費",     label: "交際費",   group: "common" },
+      { value: "娯楽・映画", label: "娯楽映画", group: "common" },
+      // 個人・家族（黄系）
+      { value: "貞コンビニ朝", label: "貞ｺﾝﾋﾞﾆ朝", group: "person" },
+      { value: "貞コンビニ夜", label: "貞ｺﾝﾋﾞﾆ夜", group: "person" },
+      { value: "貞夫色々",     label: "貞夫色々",  group: "person" },
+      { value: "朋美色々",     label: "朋美色々",  group: "person" },
+      { value: "朋美経費",     label: "朋美経費",  group: "person" },
+      { value: "航太",         label: "航太",      group: "person" },
+      { value: "大",           label: "大",        group: "person" }
+    ];
+
+    // よく使うメモ（ワンタップ入力）
+    const MEMO_PRESETS = ["ローソン", "セブン", "セブンおにぎり", "ファミマ", "文化堂", "ダイソー", "タムス"];
+
+    // ==========================================
+    // アプリ本体
+    // ==========================================
+    let selectedType = "";
+    let amountStr = "";
+    let isSending = false;
+    const historyList = [];
+
+    const dateInput = document.getElementById("dateInput");
+    const dateBtns = document.querySelectorAll(".date-btn");
+    const catGrid = document.getElementById("catGrid");
+    const memoInput = document.getElementById("memoInput");
+    const memoClear = document.getElementById("memoClear");
+    const memoChips = document.getElementById("memoChips");
+    const summaryText = document.getElementById("summaryText");
+    const amountDisplay = document.getElementById("amountDisplay");
+    const sendBtn = document.getElementById("sendBtn");
+    const toast = document.getElementById("toast");
+    const historyBox = document.getElementById("historyBox");
+
+    // 日付フォーマット（ローカル時間）
+    function formatDate(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function setDateByOffset(offset) {
+      dateInput.value = formatDate(offset);
+      dateBtns.forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.offset) === offset);
+      });
+    }
+
+    dateBtns.forEach(btn => {
+      btn.addEventListener("click", () => setDateByOffset(Number(btn.dataset.offset)));
+    });
+
+    dateInput.addEventListener("change", () => {
+      dateBtns.forEach(btn => btn.classList.remove("active"));
+    });
+
+    // 種類ボタン生成
+    CATEGORIES.forEach(cat => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `cat-btn group-${cat.group}`;
+      btn.textContent = cat.label;
+      btn.dataset.value = cat.value;
+      btn.addEventListener("click", () => {
+        selectedType = cat.value;
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        updateDisplay();
+      });
+      catGrid.appendChild(btn);
+    });
+
+    // メモチップ生成
+    MEMO_PRESETS.forEach(word => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "chip";
+      chip.textContent = word;
+      chip.addEventListener("click", () => {
+        memoInput.value = memoInput.value ? `${memoInput.value} ${word}` : word;
+      });
+      memoChips.appendChild(chip);
+    });
+
+    memoClear.addEventListener("click", () => {
+      memoInput.value = "";
+    });
+
+    // テンキー処理
+    document.querySelectorAll(".key[data-val]").forEach(key => {
+      key.addEventListener("click", () => {
+        const val = key.dataset.val;
+        if (amountStr === "" && (val === "0" || val === "00" || val === "000")) return;
+        if ((amountStr + val).length > 7) return;
+        amountStr += val;
+        updateDisplay();
+      });
+    });
+
+    document.querySelector('.key[data-action="back"]').addEventListener("click", () => {
+      amountStr = amountStr.slice(0, -1);
+      updateDisplay();
+    });
+
+    document.querySelector('.key[data-action="clear"]').addEventListener("click", () => {
+      amountStr = "";
+      updateDisplay();
+    });
+
+    function updateDisplay() {
+      const num = amountStr ? Number(amountStr) : 0;
+      amountDisplay.textContent = `¥${num.toLocaleString()}`;
+      summaryText.textContent = selectedType ? selectedType : "種類を選択";
+      sendBtn.disabled = !selectedType || num <= 0 || isSending;
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    function renderHistory() {
+      if (historyList.length === 0) return;
+      historyBox.innerHTML = historyList.slice(0, 4).map(item => `
+        <div class="history-item">
+          <span>${item.date.slice(5)} ${item.type}${item.memo ? " (" + item.memo + ")" : ""}</span>
+          <strong>¥${Number(item.amount).toLocaleString()}</strong>
+        </div>
+      `).join("");
+    }
+
+    // Googleフォームへ送信
+    sendBtn.addEventListener("click", async () => {
+      if (!selectedType || !amountStr || isSending) return;
+      isSending = true;
+      sendBtn.textContent = "送信中...";
+      updateDisplay();
+
+      const dateVal = dateInput.value || formatDate(0);
+      const [y, m, d] = dateVal.split("-");
+      const memoVal = memoInput.value.trim();
+      const amountVal = amountStr;
+
+      const params = new URLSearchParams();
+      params.append(`${ENTRY_DATE}_year`, y);
+      params.append(`${ENTRY_DATE}_month`, String(Number(m)));
+      params.append(`${ENTRY_DATE}_day`, String(Number(d)));
+      params.append(ENTRY_TYPE, selectedType);
+      params.append(ENTRY_MEMO, memoVal);
+      params.append(ENTRY_AMOUNT, amountVal);
+
+      try {
+        await fetch(FORM_ACTION, {
+          method: "POST",
+          mode: "no-cors",
+          body: params
+        });
+
+        historyList.unshift({ date: dateVal, type: selectedType, memo: memoVal, amount: amountVal });
+        renderHistory();
+        showToast(`✅ ${selectedType} ¥${Number(amountVal).toLocaleString()} を送信`);
+
+        // 日付は残して種類・メモ・金額をリセット
+        selectedType = "";
+        amountStr = "";
+        memoInput.value = "";
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("selected"));
+      } catch (err) {
+        showToast("⚠️ 送信に失敗しました");
+      } finally {
+        isSending = false;
+        sendBtn.textContent = "送信";
+        updateDisplay();
+      }
+    });
+
+    // 初期化
+    setDateByOffset(0);
+    updateDisplay();
+  </script>
+</body>
+</html>
