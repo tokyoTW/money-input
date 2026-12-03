@@ -16,8 +16,6 @@
       --border: #e5e7eb;
       --primary: #2563eb;
       --success: #10b981;
-      --warn: #f59e0b;
-      --danger: #ef4444;
       --num-font: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
       --ui-font: "Outfit", "Zen Kaku Gothic New", -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
     }
@@ -147,12 +145,12 @@
     }
 
     /* 行ごとの色分け（枠線なし・塗りのみ） */
-    .row-1 .cat-btn { background: #fce5cd; }
-    .row-2 .cat-btn { background: #f9d8c0; }
-    .row-3 .cat-btn { background: #c2e5cc; }
-    .row-4 .cat-btn { background: #fce4e4; }
-    .row-5 .cat-btn { background: #cfe2f3; }
-    .row-6 .cat-btn { background: #eeeeee; }
+    .row-1 .cat-btn { background: #f3eafb; } /* 1行目：淡いピンクラベンダー */
+    .row-2 .cat-btn { background: #e8d8f7; } /* 2行目：1行目より少し濃いピンクラベンダー */
+    .row-3 .cat-btn { background: #c2e5cc; } /* 3行目：薄グリーン（貞系） */
+    .row-4 .cat-btn { background: #fce4e4; } /* 4行目：薄ピンク（朋美系） */
+    .row-5 .cat-btn { background: #cfe2f3; } /* 5行目：薄水色（日用品・子ども系） */
+    .row-6 .cat-btn { background: #eeeeee; } /* 6行目：うすーいグレー */
 
     .cat-btn.selected {
       background: var(--primary) !important;
@@ -439,9 +437,9 @@
       text-align: right;
     }
 
-    .bar-pct.st-ok { color: #059669; }
-    .bar-pct.st-warn { color: #d97706; }
-    .bar-pct.st-over { color: #dc2626; }
+    .bar-pct.st-ok { color: #0284c7; }
+    .bar-pct.st-warn { color: #ca8a04; }
+    .bar-pct.st-over { color: #9d174d; }
 
     .bar-track {
       position: relative;
@@ -463,9 +461,9 @@
       max-width: 100%;
     }
 
-    .bar-fill.st-ok { background: #10b981; }
-    .bar-fill.st-warn { background: #f59e0b; }
-    .bar-fill.st-over { background: #ef4444; }
+    .bar-fill.st-ok { background: #38bdf8; }
+    .bar-fill.st-warn { background: #facc15; }
+    .bar-fill.st-over { background: #be185d; }
 
     /* 期間経過率の縦ライン */
     .pace-line {
@@ -871,7 +869,7 @@
         html += `
           <div class="progress-legend">
             <span>縦線：期間経過 (${pace}%)</span>
-            <span>緑:順調 / 黄:早め / 赤:超過</span>
+            <span>水色:順調 / 黄:早め / 赤紫:超過</span>
           </div>
         `;
         progressBody.innerHTML = html;
