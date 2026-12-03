@@ -16,6 +16,8 @@
       --border: #e5e7eb;
       --primary: #2563eb;
       --success: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
       --num-font: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
       --ui-font: "Outfit", "Zen Kaku Gothic New", -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
     }
@@ -38,7 +40,7 @@
       width: 100%;
       max-width: 460px;
       min-height: 100dvh;
-      padding: 6px 8px 14px;
+      padding: 6px 8px 24px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -145,12 +147,12 @@
     }
 
     /* 行ごとの色分け（枠線なし・塗りのみ） */
-    .row-1 .cat-btn { background: #fce5cd; } /* 1行目：薄オレンジ */
-    .row-2 .cat-btn { background: #f9d8c0; } /* 2行目：やや濃い薄オレンジ */
-    .row-3 .cat-btn { background: #c2e5cc; } /* 3行目：薄グリーン（貞系） */
-    .row-4 .cat-btn { background: #fce4e4; } /* 4行目：薄ピンク（朋美系） */
-    .row-5 .cat-btn { background: #cfe2f3; } /* 5行目：薄水色（日用品・子ども系） */
-    .row-6 .cat-btn { background: #eeeeee; } /* 6行目：うすーいグレー */
+    .row-1 .cat-btn { background: #fce5cd; }
+    .row-2 .cat-btn { background: #f9d8c0; }
+    .row-3 .cat-btn { background: #c2e5cc; }
+    .row-4 .cat-btn { background: #fce4e4; }
+    .row-5 .cat-btn { background: #cfe2f3; }
+    .row-6 .cat-btn { background: #eeeeee; }
 
     .cat-btn.selected {
       background: var(--primary) !important;
@@ -324,6 +326,174 @@
       background: #059669;
     }
 
+    /* ⑤ 予算進捗（横棒グラフ） */
+    .progress-card {
+      padding: 10px 12px 12px;
+    }
+
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .progress-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: #334155;
+    }
+
+    .period-badge {
+      font-size: 11px;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-family: var(--num-font);
+    }
+
+    .refresh-btn {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: #475569;
+      border-radius: 7px;
+      padding: 3px 9px;
+      font-family: var(--ui-font);
+      font-size: 11px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .refresh-btn:active {
+      background: #e5e7eb;
+    }
+
+    .refresh-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .progress-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .bar-item.is-total {
+      padding-bottom: 9px;
+      margin-bottom: 2px;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .bar-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      gap: 6px;
+    }
+
+    .bar-name {
+      font-size: 12px;
+      color: #334155;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .bar-item.is-total .bar-name {
+      font-size: 13px;
+      color: #0f172a;
+    }
+
+    .bar-nums {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-family: var(--num-font);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .bar-money {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 400;
+    }
+
+    .bar-money strong {
+      font-weight: 400;
+      color: #1e293b;
+    }
+
+    .bar-pct {
+      font-size: 13px;
+      font-weight: 500;
+      min-width: 36px;
+      text-align: right;
+    }
+
+    .bar-pct.st-ok { color: #059669; }
+    .bar-pct.st-warn { color: #d97706; }
+    .bar-pct.st-over { color: #dc2626; }
+
+    .bar-track {
+      position: relative;
+      width: 100%;
+      height: 8px;
+      background: #eef2f6;
+      border-radius: 999px;
+      overflow: visible;
+    }
+
+    .bar-item.is-total .bar-track {
+      height: 10px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+      max-width: 100%;
+    }
+
+    .bar-fill.st-ok { background: #10b981; }
+    .bar-fill.st-warn { background: #f59e0b; }
+    .bar-fill.st-over { background: #ef4444; }
+
+    /* 期間経過率の縦ライン */
+    .pace-line {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 1.5px;
+      background: #475569;
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    .progress-legend {
+      margin-top: 10px;
+      font-size: 10.5px;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .progress-status {
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+      padding: 14px 0;
+    }
+
     /* トースト通知 */
     .toast {
       position: fixed;
@@ -346,7 +516,7 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* 送信履歴 */
+    /* ⑥ 送信履歴 */
     .history {
       font-size: 11px;
       color: var(--muted);
@@ -427,7 +597,21 @@
       </div>
     </div>
 
-    <!-- ⑤ 直近の送信履歴 -->
+    <!-- ⑤ 予算進捗（横棒グラフ） -->
+    <div class="card progress-card">
+      <div class="progress-header">
+        <div class="progress-title-wrap">
+          <span class="progress-title">今期の予算進捗</span>
+          <span id="periodBadge" class="period-badge">読み込み中...</span>
+        </div>
+        <button type="button" id="refreshBtn" class="refresh-btn">↻ 更新</button>
+      </div>
+      <div id="progressBody">
+        <div class="progress-status">スプレッドシートから取得中...</div>
+      </div>
+    </div>
+
+    <!-- ⑥ 直近の送信履歴 -->
     <div id="historyBox" class="history"></div>
   </div>
 
@@ -440,6 +624,8 @@
     const ENTRY_TYPE   = "entry.1112265965";
     const ENTRY_MEMO   = "entry.650680510";
     const ENTRY_AMOUNT = "entry.1220410983";
+
+    const GAS_PROGRESS_URL = "https://script.google.com/macros/s/AKfycbxbGzCNPE4lPSjliRYrW8ggWDyXhuv_zNEVfhDg0GcwRJuWMK1RmhnmrSGRBb7OMxqZ/exec";
 
     // 行ごとのボタン定義（横4列固定）
     const CATEGORY_ROWS = [
@@ -482,6 +668,9 @@
     const sendBtn = document.getElementById("sendBtn");
     const toast = document.getElementById("toast");
     const historyBox = document.getElementById("historyBox");
+    const periodBadge = document.getElementById("periodBadge");
+    const progressBody = document.getElementById("progressBody");
+    const refreshBtn = document.getElementById("refreshBtn");
 
     const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
@@ -633,6 +822,70 @@
       `).join("");
     }
 
+    // 予算進捗グラフの構築
+    function buildBarHtml(label, current, budget, percent, pacePct, isTotal = false) {
+      const statusClass = percent > 100 ? "st-over" : (percent > pacePct ? "st-warn" : "st-ok");
+      const barWidth = Math.min(Math.max(percent, 0), 100);
+      const pacePos = Math.min(Math.max(pacePct, 0), 100);
+
+      return `
+        <div class="bar-item${isTotal ? " is-total" : ""}">
+          <div class="bar-meta">
+            <span class="bar-name">${label}</span>
+            <div class="bar-nums">
+              <span class="bar-money"><strong>¥${Number(current).toLocaleString()}</strong> / ¥${Number(budget).toLocaleString()}</span>
+              <span class="bar-pct ${statusClass}">${percent}%</span>
+            </div>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill ${statusClass}" style="width: ${barWidth}%;"></div>
+            <div class="pace-line" style="left: ${pacePos}%;"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function fetchBudgetProgress() {
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = "更新中...";
+
+      try {
+        const res = await fetch(`${GAS_PROGRESS_URL}?t=${Date.now()}`);
+        const data = await res.json();
+
+        if (data.error) {
+          periodBadge.textContent = "エラー";
+          progressBody.innerHTML = `<div class="progress-status">${data.error}</div>`;
+          return;
+        }
+
+        const pace = Number(data.periodProgressPercent) || 0;
+        periodBadge.textContent = `${data.period}期・経過 ${pace}%`;
+
+        let html = `<div class="progress-list">`;
+        html += buildBarHtml("変動費合計", data.total.current, data.total.budget, data.total.percent, pace, true);
+        (data.items || []).forEach(item => {
+          html += buildBarHtml(item.name, item.current, item.budget, item.percent, pace, false);
+        });
+        html += `</div>`;
+        html += `
+          <div class="progress-legend">
+            <span>縦線：期間経過 (${pace}%)</span>
+            <span>緑:順調 / 黄:早め / 赤:超過</span>
+          </div>
+        `;
+        progressBody.innerHTML = html;
+      } catch (err) {
+        periodBadge.textContent = "取得失敗";
+        progressBody.innerHTML = `<div class="progress-status">進捗データを読み込めませんでした</div>`;
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = "↻ 更新";
+      }
+    }
+
+    refreshBtn.addEventListener("click", fetchBudgetProgress);
+
     // Googleフォームへ送信
     sendBtn.addEventListener("click", async () => {
       if (!selectedType || !amountStr || isSending) return;
@@ -670,6 +923,9 @@
         memoInput.value = "";
         document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("selected"));
         renderMemoChips("");
+
+        // GASの自動転記完了を待ってからグラフを再取得
+        setTimeout(fetchBudgetProgress, 3500);
       } catch (err) {
         showToast("⚠️ 送信に失敗しました");
       } finally {
@@ -684,6 +940,7 @@
     renderMemoChips("");
     updateDisplay();
     fitCategoryButtonFonts();
+    fetchBudgetProgress();
   </script>
 </body>
 </html>
