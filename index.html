@@ -440,6 +440,7 @@
     .bar-pct.st-ok { color: #0284c7; }
     .bar-pct.st-warn { color: #ca8a04; }
     .bar-pct.st-over { color: #9d174d; }
+    .bar-pct.st-purple { color: #7e22ce; }
 
     .bar-track {
       position: relative;
@@ -464,6 +465,7 @@
     .bar-fill.st-ok { background: #38bdf8; }
     .bar-fill.st-warn { background: #facc15; }
     .bar-fill.st-over { background: #be185d; }
+    .bar-fill.st-purple { background: #9333ea; }
 
     /* 期間経過率の縦ライン */
     .pace-line {
@@ -483,6 +485,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 4px;
     }
 
     .progress-status {
@@ -820,9 +823,12 @@
       `).join("");
     }
 
-    // 予算進捗グラフの構築
+    // 予算進捗グラフの構築（150%以上は紫）
     function buildBarHtml(label, current, budget, percent, pacePct, isTotal = false) {
-      const statusClass = percent > 100 ? "st-over" : (percent > pacePct ? "st-warn" : "st-ok");
+      const statusClass =
+        percent >= 150 ? "st-purple" :
+        percent > 100  ? "st-over" :
+        percent > pacePct ? "st-warn" : "st-ok";
       const barWidth = Math.min(Math.max(percent, 0), 100);
       const pacePos = Math.min(Math.max(pacePct, 0), 100);
 
@@ -869,7 +875,7 @@
         html += `
           <div class="progress-legend">
             <span>縦線：期間経過 (${pace}%)</span>
-            <span>水色:順調 / 黄:早め / 赤紫:超過</span>
+            <span>水色:順調 / 黄:早め / 赤紫:超過 / 紫:150%↑</span>
           </div>
         `;
         progressBody.innerHTML = html;
