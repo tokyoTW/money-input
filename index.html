@@ -378,6 +378,37 @@
       cursor: default;
     }
 
+    /* 前期折りたたみ用 */
+    .collapsible-header {
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 0;
+    }
+
+    .collapsible-card.open .collapsible-header {
+      margin-bottom: 10px;
+    }
+
+    .collapsible-body {
+      display: none;
+    }
+
+    .collapsible-card.open .collapsible-body {
+      display: block;
+    }
+
+    .toggle-btn {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: #475569;
+      border-radius: 7px;
+      padding: 3px 9px;
+      font-family: var(--ui-font);
+      font-size: 11px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
     .progress-list {
       display: flex;
       flex-direction: column;
@@ -612,15 +643,16 @@
       </div>
     </div>
 
-    <!-- ⑥ 前期の予算進捗（横棒グラフ） -->
-    <div class="card progress-card">
-      <div class="progress-header">
+    <!-- ⑥ 前期の予算進捗（折りたたみ式） -->
+    <div id="prevCard" class="card progress-card collapsible-card">
+      <div id="prevHeader" class="progress-header collapsible-header">
         <div class="progress-title-wrap">
           <span class="progress-title">前期の予算進捗</span>
           <span id="prevPeriodBadge" class="period-badge">読み込み中...</span>
         </div>
+        <button type="button" id="prevToggleBtn" class="toggle-btn">▼ 開く</button>
       </div>
-      <div id="prevProgressBody">
+      <div id="prevProgressBody" class="collapsible-body">
         <div class="progress-status">スプレッドシートから取得中...</div>
       </div>
     </div>
@@ -685,11 +717,20 @@
     const historyBox = document.getElementById("historyBox");
     const periodBadge = document.getElementById("periodBadge");
     const progressBody = document.getElementById("progressBody");
+    const prevCard = document.getElementById("prevCard");
+    const prevHeader = document.getElementById("prevHeader");
+    const prevToggleBtn = document.getElementById("prevToggleBtn");
     const prevPeriodBadge = document.getElementById("prevPeriodBadge");
     const prevProgressBody = document.getElementById("prevProgressBody");
     const refreshBtn = document.getElementById("refreshBtn");
 
     const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+
+    // 前期カードの開閉
+    prevHeader.addEventListener("click", () => {
+      const isOpen = prevCard.classList.toggle("open");
+      prevToggleBtn.textContent = isOpen ? "▲ 閉じる" : "▼ 開く";
+    });
 
     function formatDate(offsetDays = 0) {
       const d = new Date();
@@ -903,13 +944,13 @@
         // 前期
         if (typeof data.previous === "undefined") {
           prevPeriodBadge.textContent = "GAS未更新";
-          prevProgressBody.innerHTML = `<div class="progress-status">GASのdoGetを更新すると前期データが表示されます</div>`;
+          prevProgressBody.innerHTML = `<div class="progress-status">GASのdoGetを新バージョンで再デプロイすると表示されます</div>`;
         } else if (!data.previous) {
           prevPeriodBadge.textContent = "なし";
           prevProgressBody.innerHTML = `<div class="progress-status">前期のシートが見つかりませんでした</div>`;
         } else {
           const prev = data.previous;
-          prevPeriodBadge.textContent = `${prev.period}期（確定）`;
+          prevPeriodBadge.textContent = `${prev.period}期（前期）`;
 
           let prevHtml = `<div class="progress-list">`;
           prevHtml += buildBarHtml("変動費合計", prev.total.current, prev.total.budget, prev.total.percent, 100, true, false);
