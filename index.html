@@ -324,7 +324,7 @@
       background: #059669;
     }
 
-    /* ⑤ 予算進捗（横棒グラフ） */
+    /* ⑤・⑥ 予算進捗（横棒グラフ） */
     .progress-card {
       padding: 10px 12px 12px;
     }
@@ -517,7 +517,7 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* ⑥ 送信履歴 */
+    /* ⑦ 送信履歴 */
     .history {
       font-size: 11px;
       color: var(--muted);
@@ -598,7 +598,7 @@
       </div>
     </div>
 
-    <!-- ⑤ 予算進捗（横棒グラフ） -->
+    <!-- ⑤ 今期の予算進捗（横棒グラフ） -->
     <div class="card progress-card">
       <div class="progress-header">
         <div class="progress-title-wrap">
@@ -612,7 +612,20 @@
       </div>
     </div>
 
-    <!-- ⑥ 直近の送信履歴 -->
+    <!-- ⑥ 前期の予算進捗（横棒グラフ） -->
+    <div class="card progress-card">
+      <div class="progress-header">
+        <div class="progress-title-wrap">
+          <span class="progress-title">前期の予算進捗</span>
+          <span id="prevPeriodBadge" class="period-badge">読み込み中...</span>
+        </div>
+      </div>
+      <div id="prevProgressBody">
+        <div class="progress-status">スプレッドシートから取得中...</div>
+      </div>
+    </div>
+
+    <!-- ⑦ 直近の送信履歴 -->
     <div id="historyBox" class="history"></div>
   </div>
 
@@ -672,6 +685,8 @@
     const historyBox = document.getElementById("historyBox");
     const periodBadge = document.getElementById("periodBadge");
     const progressBody = document.getElementById("progressBody");
+    const prevPeriodBadge = document.getElementById("prevPeriodBadge");
+    const prevProgressBody = document.getElementById("prevProgressBody");
     const refreshBtn = document.getElementById("refreshBtn");
 
     const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
@@ -825,13 +840,14 @@
     }
 
     // 予算進捗グラフの構築（150%以上は紫）
-    function buildBarHtml(label, current, budget, percent, pacePct, isTotal = false) {
+    function buildBarHtml(label, current, budget, percent, pacePct, isTotal = false, showPace = true) {
       const statusClass =
         percent >= 150 ? "st-purple" :
         percent > 100  ? "st-over" :
-        percent > pacePct ? "st-warn" : "st-ok";
+        (showPace && percent > pacePct) ? "st-warn" : "st-ok";
       const barWidth = Math.min(Math.max(percent, 0), 100);
       const pacePos = Math.min(Math.max(pacePct, 0), 100);
+      const paceHtml = showPace ? `<div class="pace-line" style="left: ${pacePos}%;"></div>` : "";
 
       return `
         <div class="bar-item${isTotal ? " is-total" : ""}">
@@ -844,7 +860,7 @@
           </div>
           <div class="bar-track">
             <div class="bar-fill ${statusClass}" style="width: ${barWidth}%;"></div>
-            <div class="pace-line" style="left: ${pacePos}%;"></div>
+            ${paceHtml}
           </div>
         </div>
       `;
@@ -861,16 +877,19 @@
         if (data.error) {
           periodBadge.textContent = "エラー";
           progressBody.innerHTML = `<div class="progress-status">${data.error}</div>`;
+          prevPeriodBadge.textContent = "-";
+          prevProgressBody.innerHTML = `<div class="progress-status">取得できませんでした</div>`;
           return;
         }
 
+        // 今期
         const pace = Number(data.periodProgressPercent) || 0;
         periodBadge.textContent = `${data.period}期・経過 ${pace}%`;
 
         let html = `<div class="progress-list">`;
-        html += buildBarHtml("変動費合計", data.total.current, data.total.budget, data.total.percent, pace, true);
+        html += buildBarHtml("変動費合計", data.total.current, data.total.budget, data.total.percent, pace, true, true);
         (data.items || []).forEach(item => {
-          html += buildBarHtml(item.name, item.current, item.budget, item.percent, pace, false);
+          html += buildBarHtml(item.name, item.current, item.budget, item.percent, pace, false, true);
         });
         html += `</div>`;
         html += `
@@ -880,9 +899,37 @@
           </div>
         `;
         progressBody.innerHTML = html;
+
+        // 前期
+        if (typeof data.previous === "undefined") {
+          prevPeriodBadge.textContent = "GAS未更新";
+          prevProgressBody.innerHTML = `<div class="progress-status">GASのdoGetを更新すると前期データが表示されます</div>`;
+        } else if (!data.previous) {
+          prevPeriodBadge.textContent = "なし";
+          prevProgressBody.innerHTML = `<div class="progress-status">前期のシートが見つかりませんでした</div>`;
+        } else {
+          const prev = data.previous;
+          prevPeriodBadge.textContent = `${prev.period}期（確定）`;
+
+          let prevHtml = `<div class="progress-list">`;
+          prevHtml += buildBarHtml("変動費合計", prev.total.current, prev.total.budget, prev.total.percent, 100, true, false);
+          (prev.items || []).forEach(item => {
+            prevHtml += buildBarHtml(item.name, item.current, item.budget, item.percent, 100, false, false);
+          });
+          prevHtml += `</div>`;
+          prevHtml += `
+            <div class="progress-legend">
+              <span>前期実績</span>
+              <span>水色:予算内 / 赤紫:超過 / 紫:150%↑</span>
+            </div>
+          `;
+          prevProgressBody.innerHTML = prevHtml;
+        }
       } catch (err) {
         periodBadge.textContent = "取得失敗";
         progressBody.innerHTML = `<div class="progress-status">進捗データを読み込めませんでした</div>`;
+        prevPeriodBadge.textContent = "取得失敗";
+        prevProgressBody.innerHTML = `<div class="progress-status">前期データを読み込めませんでした</div>`;
       } finally {
         refreshBtn.disabled = false;
         refreshBtn.textContent = "↻ 更新";
